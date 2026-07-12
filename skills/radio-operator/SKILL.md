@@ -42,8 +42,10 @@ serialization, exact-child cleanup and readback.
   decoder produces `security.user_owned_decoder_binding_not_verified` because
   its bind address and hardware ownership cannot be proven.
 - Managed original Antirez dump1090 is disabled by default: `--net` exposes
-  HTTP/raw/SBS ports 8080/30001/30002/30003 on all interfaces. Allow it only via
-  `allow_legacy_dump1090_all_interfaces` on a trusted, firewall-protected
+  HTTP/raw/SBS ports 8080/30001/30002/30003 by default on all interfaces. A
+  custom managed HTTP port replaces default 8080, while the raw/SBS defaults
+  remain unless independently configured outside this plugin. Allow it only
+  via `allow_legacy_dump1090_all_interfaces` on a trusted, firewall-protected
   network. Recommend a loopback-capable decoder for future replacement.
 
 For `radio_busy`, wait for the current recording/ADS-B operation. For a device

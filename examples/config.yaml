@@ -1,7 +1,8 @@
 plugins:
+  enabled:
+    - hermes-radio-operator
   entries:
     hermes-radio-operator:
-      enabled: true
       config:
         rigctl_host: "127.0.0.1"
         rigctl_port: 4532

@@ -13,9 +13,14 @@ Hermes (desktop or Telegram)
         v
 Hermes Radio Operator
   |-- Rigctl over loopback --> SDR++ --> RTL-SDR
-  `-- HTTP over loopback ----> dump1090 -'
+  `-- client connects to 127.0.0.1 --> dump1090 -'
+      (legacy server may still bind every interface)
           one tuner; one active consumer
 ```
+
+The HTTP client is loopback-only, but original Antirez dump1090 `--net` is
+not: its server may listen on every interface. Managed launch therefore remains
+disabled by default; read the critical network warning before enabling it.
 
 The plugin supplies five tools and a namespaced operating skill:
 
@@ -57,10 +62,17 @@ hermes plugins enable hermes-radio-operator
 hermes plugins list
 ```
 
-Copy the `plugins.entries.hermes-radio-operator` block from
+Copy the complete `plugins` block from
 [`examples/config.yaml`](examples/config.yaml) into `~/.hermes/config.yaml` and
-replace the placeholders. Restart the Hermes app/gateway after enabling or
-changing the plugin. To disable it:
+replace the placeholders. After enabling or changing the plugin, restart an
+installed gateway service from a shell outside the gateway:
+
+```bash
+hermes gateway restart
+```
+
+Restart the desktop app separately if that is the active Hermes process. To
+disable the plugin:
 
 ```bash
 hermes plugins disable hermes-radio-operator
@@ -80,9 +92,10 @@ without first loading the skill.
 
 ```yaml
 plugins:
+  enabled:
+    - hermes-radio-operator
   entries:
     hermes-radio-operator:
-      enabled: true
       config:
         rigctl_host: "127.0.0.1"
         rigctl_port: 4532

@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import schemas
@@ -52,6 +53,25 @@ def test_complete_generic_config_is_documented_without_local_material():
     assert not any(item in README + SKILL + EXAMPLE for item in forbidden)
 
 
+def test_example_uses_actual_hermes_plugin_enablement_shape():
+    # The plugin id belongs in plugins.enabled. An `enabled` key nested under
+    # plugins.entries.<id> is ignored by Hermes.
+    assert re.search(
+        r"(?m)^plugins:\n  enabled:\n    - hermes-radio-operator\n  entries:\n"
+        r"    hermes-radio-operator:\n      config:\n",
+        EXAMPLE,
+    )
+    assert not re.search(
+        r"(?m)^    hermes-radio-operator:\n      enabled:",
+        EXAMPLE,
+    )
+    assert re.search(
+        r"(?m)^plugins:\n  enabled:\n    - hermes-radio-operator\n  entries:\n"
+        r"    hermes-radio-operator:\n      config:\n",
+        README,
+    )
+
+
 def test_legacy_dump1090_exposure_is_prominent_and_fail_closed():
     combined = README + SKILL
     for port in ("8080", "30001", "30002", "30003"):
@@ -61,6 +81,18 @@ def test_legacy_dump1090_exposure_is_prominent_and_fail_closed():
     assert "trusted, firewall-protected network" in combined
     assert "security.user_owned_decoder_binding_not_verified" in combined
     assert "loopback-capable decoder" in combined
+    architecture = README.split("## Architecture", 1)[1].split(
+        "The plugin supplies", 1
+    )[0]
+    assert "client connects to 127.0.0.1" in architecture
+    assert "server may listen on every interface" in architecture
+    assert "disabled by default" in architecture
+    assert "ports 8080/30001/30002/30003 by default" in SKILL
+    assert "custom managed HTTP port replaces default 8080" in SKILL
+
+
+def test_documented_gateway_restart_command_matches_hermes_cli():
+    assert "hermes gateway restart" in README
 
 
 def test_capability_and_recovery_boundaries_are_explicit():
