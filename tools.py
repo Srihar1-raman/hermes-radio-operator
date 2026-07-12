@@ -1,5 +1,7 @@
 """Thin JSON-envelope handlers for Hermes Radio Operator tools."""
 
+import subprocess
+
 from radio_operator.config import (
     MAX_BANDWIDTH_HZ,
     MAX_FREQUENCY_HZ,
@@ -30,10 +32,13 @@ def radio_status(args: dict, **kwargs) -> str:
             sdrpp_process_probe=kwargs.get("sdrpp_process_probe"),
             dump1090_process_probe=kwargs.get("dump1090_process_probe"),
             dump1090_http_probe=kwargs.get("dump1090_http_probe"),
+            subprocess_runner=kwargs.get("subprocess_runner") or subprocess.run,
         )
         return success_result(data, warnings)
     except ConfigError as exc:
         return error_result("invalid_config", str(exc))
+    except Exception:
+        return error_result("internal_error", "radio_status failed unexpectedly.")
 
 
 def sdrpp_tune(args: dict, **kwargs) -> str:
@@ -75,6 +80,8 @@ def sdrpp_tune(args: dict, **kwargs) -> str:
         return error_result("invalid_arguments", str(exc))
     except RigctlError as exc:
         return error_result(exc.code, str(exc))
+    except Exception:
+        return error_result("internal_error", "sdrpp_tune failed unexpectedly.")
 
 
 def radio_preset(args: dict, **kwargs) -> str:
@@ -97,6 +104,8 @@ def radio_preset(args: dict, **kwargs) -> str:
         return error_result("invalid_config", str(exc))
     except (KeyError, TypeError) as exc:
         return error_result("invalid_arguments", str(exc))
+    except Exception:
+        return error_result("internal_error", "radio_preset failed unexpectedly.")
 
 
 def radio_record(args: dict, **kwargs) -> str:

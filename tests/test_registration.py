@@ -5,6 +5,7 @@ from pathlib import Path
 
 import schemas
 import tools
+from radio_operator import __version__
 
 EXPECTED = {
     "radio_status",
@@ -78,6 +79,10 @@ def test_manifest_author_is_not_placeholder():
     author = manifest_scalar("author")
     assert author
     assert author != AUTHOR_PLACEHOLDER
+
+
+def test_manifest_and_package_versions_match():
+    assert manifest_scalar("version") == __version__
 
 
 def test_exact_frozen_argument_contracts():
