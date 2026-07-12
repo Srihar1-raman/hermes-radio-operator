@@ -13,7 +13,7 @@
 - **Risk**: LOW, with HIGH reputational cost if capabilities are overstated
 - **Depends on**: Plans 003 and 004
 - **Category**: docs / product / safety
-- **Planned at**: unborn `main`, 2026-07-12; replace with Plan 004 SHA when executed
+- **Planned at**: Plan 004 metadata `c855419`, 2026-07-12
 
 ## Why this matters
 

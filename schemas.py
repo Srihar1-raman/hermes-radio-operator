@@ -98,8 +98,9 @@ RADIO_RECORD = {
 ADSB_SNAPSHOT = {
     "name": "adsb_snapshot",
     "description": (
-        "Safely hand off the configured tuner to dump1090 and return normalized, "
-        "fresh aircraft observations."
+        "Return normalized live aircraft observations from a running local "
+        "dump1090 endpoint, or safely hand off the single tuner to an explicitly "
+        "allowed managed decoder, then restore SDR++ by default."
     ),
     "parameters": {
         "type": "object",

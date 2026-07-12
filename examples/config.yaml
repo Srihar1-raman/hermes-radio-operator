@@ -14,4 +14,9 @@ plugins:
         receiver:
           latitude: null
           longitude: null
-        presets: {}
+        presets:
+          # Format example only: replace with a locally valid broadcast frequency.
+          fm_example:
+            frequency_hz: 100000000
+            mode: WFM
+            bandwidth_hz: 180000
