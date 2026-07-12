@@ -13,7 +13,7 @@
 - **Risk**: MED — SDR++ warns its Rigctl command handler is not thread-safe
 - **Depends on**: Plan 001
 - **Category**: feature / correctness
-- **Planned at**: unborn `main`, 2026-07-12; replace with Plan 001 SHA when executed
+- **Planned at**: `9b2c73e` (Plan 001 metadata HEAD), 2026-07-12
 
 ## Why this matters
 
@@ -97,12 +97,12 @@ Expected: all pass without SDR++ or hardware.
 
 ## Done criteria
 
-- [ ] Three tools implement their frozen contracts and always return JSON strings.
-- [ ] `verified:true` appears only after exact readback.
-- [ ] Mutations serialize and all sockets/timeouts close deterministically.
-- [ ] Status separates observation from inference.
-- [ ] Unsupported SDR++ capabilities are absent from schemas.
-- [ ] Full Plan 001 tests still pass.
+- [x] Three tools implement their frozen contracts and always return JSON strings.
+- [x] `verified:true` appears only after exact readback.
+- [x] Mutations serialize and all sockets/timeouts close deterministically.
+- [x] Status separates observation from inference.
+- [x] Unsupported SDR++ capabilities are absent from schemas.
+- [x] Full Plan 001 tests still pass.
 
 ## STOP conditions
 

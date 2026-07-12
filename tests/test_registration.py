@@ -66,8 +66,8 @@ def test_skill_is_registered_at_namespaced_contract(plugin_module):
     assert "hermes-radio-operator:radio-operator" == f"hermes-radio-operator:{name}"
 
 
-def test_every_placeholder_returns_not_implemented():
-    for name in EXPECTED:
+def test_later_plan_placeholders_return_not_implemented():
+    for name in {"radio_record", "adsb_snapshot"}:
         result = json.loads(getattr(tools, name)({}))
         assert result["ok"] is False
         assert result["error"]["code"] == "not_implemented"
