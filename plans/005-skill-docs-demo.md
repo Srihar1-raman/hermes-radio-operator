@@ -14,7 +14,7 @@
 - **Depends on**: Plans 003 and 004
 - **Category**: docs / product / safety
 - **Planned at**: Plan 004 metadata `c855419`, 2026-07-12
-- **Status**: DONE (`150f170`)
+- **Status**: DONE (`150f170`, review fix `3c6e02b`)
 
 ## Why this matters
 
