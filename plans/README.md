@@ -13,7 +13,7 @@ creates the baseline commit.
 | Plan | Deliverable | Priority | Effort | Depends on | Status |
 |---|---|---:|---:|---|---|
 | [001](001-bootstrap-plugin-contract.md) | Standalone repository, configuration, schemas, registration skeleton | P1 | M | — | DONE (`e6c5298`) |
-| [002](002-sdrpp-rigctl-control.md) | Tested SDR++ status, tuning and presets | P1 | M | 001 | DONE |
+| [002](002-sdrpp-rigctl-control.md) | Tested SDR++ status, tuning and presets | P1 | M | 001 | DONE (`7a29aa5`, review fix `c2a9cd3`) |
 | [003](003-verified-audio-recording.md) | Bounded recording with filesystem proof and restoration | P1 | M | 002 | TODO |
 | [004](004-adsb-tuner-orchestration.md) | Live dump1090 snapshots with safe single-tuner handoff | P1 | L | 003 | TODO |
 | [005](005-skill-docs-demo.md) | Operating skill, setup guide and honest demo documentation | P1 | M | 003, 004 | TODO |

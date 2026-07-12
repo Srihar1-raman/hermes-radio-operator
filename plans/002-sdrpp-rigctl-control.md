@@ -115,3 +115,10 @@ Expected: all pass without SDR++ or hardware.
 
 Recording and ADS-B restoration must consume this adapter rather than duplicate
 TCP code. Keep serialization even if light manual tests appear stable.
+
+## Completion record
+
+- Initial implementation: `7a29aa5`
+- Independent-review contract hardening: `c2a9cd3`
+- Verification after review: 62 targeted tests and 65 full-suite tests passed;
+  compileall and diff checks passed without live radio or runtime access.
