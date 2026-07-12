@@ -83,12 +83,12 @@ Expected: all pass quickly without real waiting or hardware.
 
 ## Done criteria
 
-- [ ] Success returns absolute path, size, duration and tuning facts.
-- [ ] `RPRT 0` without a proven WAV is an error.
-- [ ] Stop and requested restoration execute on every branch.
-- [ ] Paths cannot escape the configured folder.
-- [ ] Concurrent recording is rejected deterministically.
-- [ ] No audio artifact is tracked by Git.
+- [x] Success returns absolute path, size, duration and tuning facts.
+- [x] `RPRT 0` without a proven WAV is an error.
+- [x] Stop and requested restoration execute on every branch.
+- [x] Paths cannot escape the configured folder.
+- [x] Concurrent recording is rejected deterministically.
+- [x] No audio artifact is tracked by Git.
 
 ## STOP conditions
 
