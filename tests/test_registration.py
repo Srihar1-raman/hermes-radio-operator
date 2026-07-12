@@ -67,12 +67,11 @@ def test_skill_is_registered_at_namespaced_contract(plugin_module):
     assert "hermes-radio-operator:radio-operator" == f"hermes-radio-operator:{name}"
 
 
-def test_later_plan_placeholders_return_not_implemented():
-    for name in {"radio_record", "adsb_snapshot"}:
-        result = json.loads(getattr(tools, name)({}))
-        assert result["ok"] is False
-        assert result["error"]["code"] == "not_implemented"
-        assert result["warnings"] == []
+def test_later_plan_placeholder_returns_not_implemented():
+    result = json.loads(tools.adsb_snapshot({}))
+    assert result["ok"] is False
+    assert result["error"]["code"] == "not_implemented"
+    assert result["warnings"] == []
 
 
 def test_manifest_author_is_not_placeholder():
@@ -152,15 +151,3 @@ def test_radio_record_rejects_partial_optional_tune_tuple():
         result = json.loads(tools.radio_record({"duration_seconds": 5, **args}))
         assert result["ok"] is False
         assert result["error"]["code"] == "invalid_tune_tuple"
-
-    complete = json.loads(
-        tools.radio_record(
-            {
-                "duration_seconds": 5,
-                "frequency_hz": 100_000_000,
-                "mode": "WFM",
-                "bandwidth_hz": 180_000,
-            }
-        )
-    )
-    assert complete["error"]["code"] == "not_implemented"

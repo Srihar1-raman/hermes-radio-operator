@@ -13,7 +13,7 @@
 - **Risk**: MED — cleanup and file attribution are correctness boundaries
 - **Depends on**: Plan 002
 - **Category**: feature / correctness / privacy
-- **Planned at**: unborn `main`, 2026-07-12; replace with Plan 002 SHA when executed
+- **Planned at**: `4f8ff30`, 2026-07-12
 
 ## Why this matters
 

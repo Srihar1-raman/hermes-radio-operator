@@ -109,6 +109,14 @@ class RigctlClient:
     def stop_reception(self) -> None:
         self._exchange(r"\stop", expect_response=False)
 
+    def start_recording(self) -> None:
+        """Start the configured SDR++ recorder and require acknowledgement."""
+        self._ack(r"\recorder_start")
+
+    def stop_recording(self) -> None:
+        """Stop the configured SDR++ recorder and require acknowledgement."""
+        self._ack(r"\recorder_stop")
+
     def tune(self, requested: Tuning, *, start_reception: bool = True) -> Tuning:
         protocol_mode = MODE_ALIASES.get(requested.mode, requested.mode)
         if protocol_mode not in PROTOCOL_MODES:

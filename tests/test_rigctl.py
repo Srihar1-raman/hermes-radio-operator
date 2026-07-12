@@ -90,7 +90,31 @@ def test_start_and_stop_do_not_wait_for_response():
         client = RigctlClient("127.0.0.1", fake.port, timeout=0.1)
         client.start_reception()
         client.stop_reception()
-    assert fake.commands == [r"\start", r"\stop"]
+        assert fake.commands == [r"\start", r"\stop"]
+
+
+def test_public_recorder_commands_require_exact_acknowledgement():
+    class ExchangeClient(RigctlClient):
+        def __init__(self, responses):
+            super().__init__("127.0.0.1", 4532)
+            self.responses = iter(responses)
+            self.commands = []
+
+        def _exchange(self, command, *, lines=1, expect_response=True):
+            self.commands.append((command, lines, expect_response))
+            return next(self.responses)
+
+    client = ExchangeClient([["RPRT 0"], ["RPRT 0"]])
+    client.start_recording()
+    client.stop_recording()
+    assert client.commands == [
+        (r"\recorder_start", 1, True),
+        (r"\recorder_stop", 1, True),
+    ]
+
+    rejected = ExchangeClient([["RPRT 1"]])
+    with pytest.raises(RigctlProtocolError):
+        rejected.start_recording()
 
 
 def test_protocol_rejection_and_malformed_responses():

@@ -1,6 +1,7 @@
 """Thin JSON-envelope handlers for Hermes Radio Operator tools."""
 
 import subprocess
+import time
 
 from radio_operator.config import (
     MAX_BANDWIDTH_HZ,
@@ -12,7 +13,9 @@ from radio_operator.config import (
     load_config,
 )
 from radio_operator.results import error_result, success_result
+from radio_operator.recording import RecordingError, record_audio
 from radio_operator.rigctl import RigctlClient, RigctlError, Tuning
+from radio_operator.state import OperationBusyError, operation_coordinator
 from radio_operator.status import inspect_status
 
 
@@ -109,14 +112,68 @@ def radio_preset(args: dict, **kwargs) -> str:
 
 
 def radio_record(args: dict, **kwargs) -> str:
-    tune_fields = {"frequency_hz", "mode", "bandwidth_hz"}
-    supplied = tune_fields.intersection(args)
-    if supplied and supplied != tune_fields:
-        return error_result(
-            "invalid_tune_tuple",
-            "frequency_hz, mode, and bandwidth_hz must be supplied together or all omitted.",
+    try:
+        tune_fields = {"frequency_hz", "mode", "bandwidth_hz"}
+        supplied = tune_fields.intersection(args)
+        if supplied and supplied != tune_fields:
+            return error_result(
+                "invalid_tune_tuple",
+                "frequency_hz, mode, and bandwidth_hz must be supplied together or all omitted.",
+            )
+        config = kwargs.get("config") or load_config()
+        client = kwargs.get("client") or RigctlClient(config.rigctl_host, config.rigctl_port)
+        requested = None
+        if supplied:
+            frequency = args["frequency_hz"]
+            bandwidth = args["bandwidth_hz"]
+            mode = args["mode"]
+            if isinstance(frequency, bool) or not isinstance(frequency, int) or not MIN_FREQUENCY_HZ <= frequency <= MAX_FREQUENCY_HZ:
+                raise ValueError("frequency_hz is outside the supported integer range")
+            if isinstance(bandwidth, bool) or not isinstance(bandwidth, int) or not MIN_BANDWIDTH_HZ <= bandwidth <= MAX_BANDWIDTH_HZ:
+                raise ValueError("bandwidth_hz is outside the supported integer range")
+            if not isinstance(mode, str) or mode.upper() not in MODES:
+                raise ValueError("mode is unsupported")
+            requested = Tuning(frequency, mode.upper(), bandwidth)
+        result = record_audio(
+            client=client,
+            recordings_dir=config.recordings_dir,
+            duration_seconds=args["duration_seconds"],
+            requested_tuning=requested,
+            restore_tuning=args.get("restore_tuning", True),
+            coordinator=kwargs.get("coordinator") or operation_coordinator,
+            sleeper=kwargs.get("sleeper") or time.sleep,
+            monotonic=kwargs.get("monotonic") or time.monotonic,
+            settle_seconds=kwargs.get("settle_seconds", 1.0),
+            settle_interval=kwargs.get("settle_interval", 0.1),
         )
-    return _not_implemented("radio_record")
+        return success_result({
+            "path": str(result.path),
+            "size_bytes": result.size_bytes,
+            "duration_seconds": result.duration_seconds,
+            "recorded_tuning": {
+                "frequency_hz": result.recorded_tuning.frequency_hz,
+                "mode": result.recorded_tuning.mode,
+                "bandwidth_hz": result.recorded_tuning.bandwidth_hz,
+            },
+            "restored_tuning": None if result.restored_tuning is None else {
+                "frequency_hz": result.restored_tuning.frequency_hz,
+                "mode": result.restored_tuning.mode,
+                "bandwidth_hz": result.restored_tuning.bandwidth_hz,
+            },
+            "verified": True,
+        })
+    except ConfigError as exc:
+        return error_result("invalid_config", str(exc))
+    except OperationBusyError as exc:
+        return error_result(exc.code, str(exc))
+    except RecordingError as exc:
+        return error_result(exc.code, str(exc), list(exc.warnings))
+    except RigctlError as exc:
+        return error_result(exc.code, str(exc))
+    except (KeyError, TypeError, ValueError) as exc:
+        return error_result("invalid_arguments", str(exc))
+    except Exception:
+        return error_result("internal_error", "radio_record failed unexpectedly.")
 
 
 def adsb_snapshot(args: dict, **kwargs) -> str:
