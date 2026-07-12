@@ -10,13 +10,13 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urlsplit
 
-from radio_operator.adsb import (
+from .adsb import (
     AdsbCleanupError, AdsbError, AdsbUnavailable, Aircraft,
     LegacyDump1090ExposureNotAllowed, add_distances, fetch_aircraft,
     merge_samples, utc_now,
 )
-from radio_operator.rigctl import RigctlClient, Tuning
-from radio_operator.state import OperationCoordinator, operation_coordinator
+from .rigctl import RigctlClient, Tuning
+from .state import OperationCoordinator, operation_coordinator
 
 
 @dataclass(frozen=True)

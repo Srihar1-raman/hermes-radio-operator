@@ -3,22 +3,39 @@
 import subprocess
 import time
 
-from radio_operator.config import (
-    MAX_BANDWIDTH_HZ,
-    MAX_FREQUENCY_HZ,
-    MIN_BANDWIDTH_HZ,
-    MIN_FREQUENCY_HZ,
-    MODES,
-    ConfigError,
-    load_config,
-)
-from radio_operator.adsb import AdsbError, utc_now
-from radio_operator.orchestrator import snapshot_data, take_adsb_snapshot
-from radio_operator.results import error_result, success_result
-from radio_operator.recording import RecordingError, record_audio
-from radio_operator.rigctl import RigctlClient, RigctlError, Tuning
-from radio_operator.state import OperationBusyError, operation_coordinator
-from radio_operator.status import inspect_status
+if __package__:
+    _base = f"{__package__}.radio_operator"
+else:
+    _base = "radio_operator"
+
+# Hermes loads this file as part of a namespaced plugin package, while the test
+# suite also imports it directly. Import through the resolved package in both
+# environments so we do not accidentally bind two copies of shared state.
+import importlib
+
+_config = importlib.import_module(f"{_base}.config")
+_adsb = importlib.import_module(f"{_base}.adsb")
+_orchestrator = importlib.import_module(f"{_base}.orchestrator")
+_results = importlib.import_module(f"{_base}.results")
+_recording = importlib.import_module(f"{_base}.recording")
+_rigctl = importlib.import_module(f"{_base}.rigctl")
+_state = importlib.import_module(f"{_base}.state")
+_status = importlib.import_module(f"{_base}.status")
+
+MAX_BANDWIDTH_HZ = _config.MAX_BANDWIDTH_HZ
+MAX_FREQUENCY_HZ = _config.MAX_FREQUENCY_HZ
+MIN_BANDWIDTH_HZ = _config.MIN_BANDWIDTH_HZ
+MIN_FREQUENCY_HZ = _config.MIN_FREQUENCY_HZ
+MODES = _config.MODES
+ConfigError = _config.ConfigError
+load_config = _config.load_config
+AdsbError, utc_now = _adsb.AdsbError, _adsb.utc_now
+snapshot_data, take_adsb_snapshot = _orchestrator.snapshot_data, _orchestrator.take_adsb_snapshot
+error_result, success_result = _results.error_result, _results.success_result
+RecordingError, record_audio = _recording.RecordingError, _recording.record_audio
+RigctlClient, RigctlError, Tuning = _rigctl.RigctlClient, _rigctl.RigctlError, _rigctl.Tuning
+OperationBusyError, operation_coordinator = _state.OperationBusyError, _state.operation_coordinator
+inspect_status = _status.inspect_status
 
 
 def radio_status(args: dict, **kwargs) -> str:

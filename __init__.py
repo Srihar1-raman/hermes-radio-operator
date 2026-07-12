@@ -2,8 +2,11 @@
 
 from pathlib import Path
 
-import schemas
-import tools
+if __package__:
+    from . import schemas, tools
+else:  # Direct source-tree import used by the local test runner.
+    import schemas
+    import tools
 
 
 TOOLSET = "radio_operator"

@@ -9,8 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from radio_operator.rigctl import RigctlClient, Tuning
-from radio_operator.state import OperationCoordinator, operation_coordinator
+from .rigctl import RigctlClient, Tuning
+from .state import OperationCoordinator, operation_coordinator
 
 
 class RecordingError(RuntimeError):
