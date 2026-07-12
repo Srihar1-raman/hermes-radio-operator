@@ -67,13 +67,6 @@ def test_skill_is_registered_at_namespaced_contract(plugin_module):
     assert "hermes-radio-operator:radio-operator" == f"hermes-radio-operator:{name}"
 
 
-def test_later_plan_placeholder_returns_not_implemented():
-    result = json.loads(tools.adsb_snapshot({}))
-    assert result["ok"] is False
-    assert result["error"]["code"] == "not_implemented"
-    assert result["warnings"] == []
-
-
 def test_manifest_author_is_not_placeholder():
     author = manifest_scalar("author")
     assert author

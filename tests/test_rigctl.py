@@ -90,7 +90,9 @@ def test_start_and_stop_do_not_wait_for_response():
         client = RigctlClient("127.0.0.1", fake.port, timeout=0.1)
         client.start_reception()
         client.stop_reception()
-        assert fake.commands == [r"\start", r"\stop"]
+    # Assert after context cleanup joins the fake server thread. Both Rigctl
+    # calls intentionally return before the server has processed the command.
+    assert fake.commands == [r"\start", r"\stop"]
 
 
 def test_public_recorder_commands_require_exact_acknowledgement():

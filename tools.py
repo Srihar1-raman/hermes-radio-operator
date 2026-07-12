@@ -12,18 +12,13 @@ from radio_operator.config import (
     ConfigError,
     load_config,
 )
+from radio_operator.adsb import AdsbError, utc_now
+from radio_operator.orchestrator import take_adsb_snapshot
 from radio_operator.results import error_result, success_result
 from radio_operator.recording import RecordingError, record_audio
 from radio_operator.rigctl import RigctlClient, RigctlError, Tuning
 from radio_operator.state import OperationBusyError, operation_coordinator
 from radio_operator.status import inspect_status
-
-
-def _not_implemented(tool_name: str) -> str:
-    return error_result(
-        "not_implemented",
-        f"{tool_name} is registered but will be implemented in a later plan.",
-    )
 
 
 def radio_status(args: dict, **kwargs) -> str:
@@ -177,4 +172,51 @@ def radio_record(args: dict, **kwargs) -> str:
 
 
 def adsb_snapshot(args: dict, **kwargs) -> str:
-    return _not_implemented("adsb_snapshot")
+    try:
+        config = kwargs.get("config") or load_config()
+        client = kwargs.get("client") or RigctlClient(config.rigctl_host, config.rigctl_port)
+        result = take_adsb_snapshot(
+            client=client,
+            dump1090_path=config.dump1090_path,
+            http_url=config.dump1090_http_url,
+            receiver_latitude=config.receiver.latitude,
+            receiver_longitude=config.receiver.longitude,
+            observation_seconds=args.get("observation_seconds", 20),
+            limit=args.get("limit", 20),
+            restore_sdrpp=args.get("restore_sdrpp", True),
+            coordinator=kwargs.get("coordinator") or operation_coordinator,
+            fetcher=kwargs.get("fetcher"),
+            popen=kwargs.get("popen") or subprocess.Popen,
+            sleeper=kwargs.get("sleeper") or time.sleep,
+            monotonic=kwargs.get("monotonic") or time.monotonic,
+            clock=kwargs.get("clock") or utc_now,
+            startup_timeout=kwargs.get("startup_timeout", 5.0),
+            poll_interval=kwargs.get("poll_interval", 0.25),
+            observation_interval=kwargs.get("observation_interval", 1.0),
+            child_wait_timeout=kwargs.get("child_wait_timeout", 2.0),
+        )
+        return success_result({
+            "aircraft": [aircraft.to_dict() for aircraft in result.aircraft],
+            "aircraft_count": len(result.aircraft),
+            "source": result.source,
+            "started_at": result.started_at.isoformat(),
+            "ended_at": result.ended_at.isoformat(),
+            "decoder_ownership": result.decoder_ownership,
+            "restored_tuning": None if result.restored_tuning is None else {
+                "frequency_hz": result.restored_tuning.frequency_hz,
+                "mode": result.restored_tuning.mode,
+                "bandwidth_hz": result.restored_tuning.bandwidth_hz,
+            },
+        }, list(result.warnings))
+    except ConfigError as exc:
+        return error_result("invalid_config", str(exc))
+    except OperationBusyError as exc:
+        return error_result(exc.code, str(exc))
+    except AdsbError as exc:
+        return error_result(exc.code, str(exc), list(exc.warnings))
+    except RigctlError as exc:
+        return error_result(exc.code, str(exc))
+    except (TypeError, ValueError) as exc:
+        return error_result("invalid_arguments", str(exc))
+    except Exception:
+        return error_result("internal_error", "adsb_snapshot failed unexpectedly.")

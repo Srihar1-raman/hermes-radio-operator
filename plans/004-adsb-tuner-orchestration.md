@@ -13,7 +13,7 @@
 - **Risk**: HIGH — incorrect ownership/cleanup can strand the user's tuner
 - **Depends on**: Plan 003
 - **Category**: feature / correctness / security
-- **Planned at**: unborn `main`, 2026-07-12; replace with Plan 002 SHA when executed
+- **Planned at**: `0f30790`, 2026-07-12
 
 ## Why this matters
 
