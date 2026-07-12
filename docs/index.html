@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hermes Radio Operator connects Hermes Agent to real radio hardware for tuning, recording, and live aircraft detection.">
+  <meta property="og:title" content="Hermes Radio Operator">
+  <meta property="og:description" content="Give an AI agent real radio senses.">
+  <meta property="og:image" content="assets/sdr-spectrum.png">
+  <title>Hermes Radio Operator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav wrap">
+    <a class="brand" href="#top"><span class="signal">◉</span> Hermes Radio Operator</a>
+    <a class="button ghost" href="https://github.com/Srihar1-raman/hermes-radio-operator">View source</a>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="eyebrow">HERMES AGENT + REAL RADIO HARDWARE</div>
+      <h1>Give an AI agent<br><span>real radio senses.</span></h1>
+      <p class="lead">Control a radio, record live audio, and detect nearby aircraft by talking to Hermes in the app or on Telegram.</p>
+      <div class="actions">
+        <a class="button primary" href="#demo">See it working</a>
+        <a class="button ghost" href="https://github.com/Srihar1-raman/hermes-radio-operator#install-and-enable">Install the plugin</a>
+      </div>
+      <div class="prompt"><span>You</span> “Tune to 102.6 FM and record five seconds.”</div>
+      <div class="hero-shot frame"><img src="assets/sdr-spectrum.png" alt="SDR++ showing a live FM radio spectrum and waterfall"></div>
+    </section>
+
+    <section class="plain wrap">
+      <div>
+        <div class="eyebrow">WHAT IS THIS?</div>
+        <h2>A bridge between AI and the invisible signals around us.</h2>
+      </div>
+      <p>A small USB radio can receive broadcasts and aircraft data from the air. This plugin lets Hermes operate that hardware, check that each action worked, and explain the result in normal language. No specialist radio knowledge is needed.</p>
+    </section>
+
+    <section class="features wrap">
+      <article><b>01</b><h3>Tune radio</h3><p>Ask for a frequency and mode. Hermes controls SDR++ and verifies the result.</p></article>
+      <article><b>02</b><h3>Record audio</h3><p>Capture a short WAV recording and receive the file directly through Telegram.</p></article>
+      <article><b>03</b><h3>Detect aircraft</h3><p>Run a timed ADS-B scan and turn raw aircraft signals into a clear summary.</p></article>
+      <article><b>04</b><h3>Protect the hardware</h3><p>Coordinate one radio between tools, clean up processes, and restore the previous station.</p></article>
+    </section>
+
+    <section id="demo" class="proof wrap">
+      <div class="section-head"><div class="eyebrow">REAL HARDWARE. REAL RESULTS.</div><h2>Built and tested live.</h2></div>
+      <div class="proof-grid">
+        <figure class="wide frame"><img src="assets/hermes-aircraft.png" alt="Hermes reporting a live aircraft detected from ADS-B radio data"><figcaption><strong>Aircraft detected from the air</strong><span>Hermes turned raw ADS-B signals into flight, altitude, speed, heading, and position.</span></figcaption></figure>
+        <figure class="frame"><img src="assets/telegram-recording.png" alt="A radio audio WAV file delivered through Telegram"><figcaption><strong>Audio delivered in Telegram</strong><span>A verified radio recording sent back as a WAV file.</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section class="flow wrap">
+      <div class="section-head"><div class="eyebrow">HOW IT WORKS</div><h2>One conversation. Five focused tools.</h2></div>
+      <div class="pipeline" aria-label="System architecture">
+        <div><small>YOU</small>Hermes app<br>or Telegram</div><i>→</i><div><small>AI AGENT</small>Hermes Radio<br>Operator</div><i>→</i><div><small>LOCAL TOOLS</small>SDR++ and<br>dump1090</div><i>→</i><div><small>HARDWARE</small>USB radio<br>receiver</div>
+      </div>
+      <div class="tools"><code>radio_status</code><code>sdrpp_tune</code><code>radio_preset</code><code>radio_record</code><code>adsb_snapshot</code></div>
+    </section>
+
+    <section class="safety wrap">
+      <div><div class="eyebrow">BUILT RESPONSIBLY</div><h2>Receive only. Verified actions. Honest limits.</h2></div>
+      <p>The plugin cannot transmit, jam, spoof, or interfere with radio services. It does not pretend to understand recorded audio or inspect a waterfall. Every supported hardware action is checked before Hermes reports success.</p>
+    </section>
+
+    <section class="cta wrap">
+      <h2>Hermes can now listen to the physical world.</h2>
+      <p>Open source, local first, and built for real hardware.</p>
+      <a class="button primary" href="https://github.com/Srihar1-raman/hermes-radio-operator">Explore on GitHub</a>
+    </section>
+  </main>
+  <footer class="wrap"><span>Hermes Radio Operator</span><span>Built by Srihari Raman for the Hermes Agent Hackathon</span></footer>
+</body>
+</html>
