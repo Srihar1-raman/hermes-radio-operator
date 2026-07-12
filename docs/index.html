@@ -9,6 +9,9 @@
   <meta property="og:image" content="assets/sdr-spectrum.png">
   <title>Hermes Radio Operator</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .video{padding:140px 0 20px}.video-frame{position:relative;padding-top:56.25%;overflow:hidden;border:1px solid #35424d;border-radius:14px;background:#000;box-shadow:0 28px 80px #0008}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}@media(max-width:480px){.video{padding-top:90px}}
+  </style>
 </head>
 <body>
   <header class="nav wrap">
@@ -44,11 +47,18 @@
       <article><b>04</b><h3>Protect the hardware</h3><p>Coordinate one radio between tools, clean up processes, and restore the previous station.</p></article>
     </section>
 
+    <section class="video wrap">
+      <div class="section-head"><div class="eyebrow">WATCH THE DEMO</div><h2>From a chat message to real radio hardware.</h2></div>
+      <div class="video-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/Na2r753ig8Q" title="Hermes Radio Operator demo" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+    </section>
+
     <section id="demo" class="proof wrap">
       <div class="section-head"><div class="eyebrow">REAL HARDWARE. REAL RESULTS.</div><h2>Built and tested live.</h2></div>
       <div class="proof-grid">
-        <figure class="wide frame"><img src="assets/hermes-aircraft.png" alt="Hermes reporting a live aircraft detected from ADS-B radio data"><figcaption><strong>Aircraft detected from the air</strong><span>Hermes turned raw ADS-B signals into flight, altitude, speed, heading, and position.</span></figcaption></figure>
-        <figure class="frame"><img src="assets/telegram-recording.png" alt="A radio audio WAV file delivered through Telegram"><figcaption><strong>Audio delivered in Telegram</strong><span>A verified radio recording sent back as a WAV file.</span></figcaption></figure>
+        <figure class="wide frame"><img src="assets/hermes-control.png" alt="Hermes checking SDR++ status, tuning the radio, and recording audio"><figcaption><strong>Natural language radio control</strong><span>Hermes checks hardware status, tunes SDR++, and records verified audio from one conversation.</span></figcaption></figure>
+        <figure class="frame"><img src="assets/telegram-recording.png" alt="Hermes checking radio status and delivering a radio audio WAV file through Telegram"><figcaption><strong>Control it from Telegram</strong><span>Check the receiver, tune a station, and receive the WAV recording in the same chat.</span></figcaption></figure>
       </div>
     </section>
 
