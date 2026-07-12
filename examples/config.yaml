@@ -1,0 +1,14 @@
+plugins:
+  entries:
+    hermes-radio-operator:
+      enabled: true
+      config:
+        rigctl_host: "127.0.0.1"
+        rigctl_port: 4532
+        dump1090_path: "/absolute/path/to/dump1090"
+        dump1090_http_url: "http://127.0.0.1:8080/data.json"
+        recordings_dir: "/absolute/path/to/sdrpp/recordings"
+        receiver:
+          latitude: null
+          longitude: null
+        presets: {}

@@ -1,0 +1,11 @@
+name: hermes-radio-operator
+version: 0.1.0
+description: "Receive-only SDR++ control and live ADS-B observations for Hermes"
+author: "Srihar1-raman"
+kind: standalone
+provides_tools:
+  - radio_status
+  - sdrpp_tune
+  - radio_preset
+  - radio_record
+  - adsb_snapshot

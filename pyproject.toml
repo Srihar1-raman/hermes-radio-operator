@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hermes-radio-operator"
+version = "0.1.0"
+description = "Receive-only SDR++ control and ADS-B observations for Hermes"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.setuptools]
+py-modules = ["schemas", "tools"]
+
+[tool.setuptools.packages.find]
+include = ["radio_operator*"]
