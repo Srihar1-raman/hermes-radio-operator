@@ -17,6 +17,7 @@ def test_missing_config_uses_safe_defaults_and_warnings():
     assert config.rigctl_host == "127.0.0.1"
     assert config.rigctl_port == 4532
     assert config.dump1090_path is None
+    assert config.allow_legacy_dump1090_all_interfaces is False
     assert config.recordings_dir is None
     assert len(config.warnings) == 2
 
@@ -34,6 +35,7 @@ def test_valid_complete_config(tmp_path: Path):
                 "rigctl_port": 4532,
                 "dump1090_path": str(executable),
                 "dump1090_http_url": "http://[::1]:8080/data.json",
+                "allow_legacy_dump1090_all_interfaces": True,
                 "recordings_dir": str(recordings),
                 "receiver": {"latitude": 45.0, "longitude": -90.0},
                 "presets": {
@@ -47,6 +49,7 @@ def test_valid_complete_config(tmp_path: Path):
         )
     )
     assert config.dump1090_path == executable
+    assert config.allow_legacy_dump1090_all_interfaces is True
     assert config.recordings_dir == recordings
     assert config.receiver.latitude == 45.0
     assert config.presets["local_fm"].mode == "NFM"
@@ -62,6 +65,7 @@ def test_valid_complete_config(tmp_path: Path):
         ({"rigctl_port": 70000}, "rigctl_port"),
         ({"dump1090_http_url": "https://127.0.0.1/data.json"}, "plain loopback HTTP"),
         ({"dump1090_http_url": "http://example.com/data.json"}, "loopback"),
+        ({"allow_legacy_dump1090_all_interfaces": "yes"}, "must be a boolean"),
         ({"dump1090_path": "relative/dump1090"}, "absolute path"),
         ({"dump1090_path": "/definitely/missing/dump1090"}, "does not exist"),
         ({"recordings_dir": "relative/recordings"}, "absolute path"),

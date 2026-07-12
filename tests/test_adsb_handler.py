@@ -98,6 +98,15 @@ def test_handler_validates_args_and_maps_expected_errors():
     assert unavailable["error"]["code"] == "adsb_unavailable"
 
 
+def test_handler_default_managed_launch_refusal_has_stable_code():
+    payload = json.loads(adsb_snapshot(
+        {}, config=RadioConfig(dump1090_path=Path("/configured/dump1090")),
+        client=NoTouchClient(),
+        fetcher=lambda: (_ for _ in ()).throw(AdsbUnavailable("offline")),
+    ))
+    assert payload["error"]["code"] == "legacy_dump1090_exposure_not_allowed"
+
+
 def test_handler_sanitizes_unexpected_failures():
     payload = json.loads(adsb_snapshot(
         {}, config=RadioConfig(), client=NoTouchClient(),
@@ -116,7 +125,10 @@ def test_handler_cleanup_failure_returns_sanitized_structured_partial_observatio
         return value
     payload = json.loads(adsb_snapshot(
         {"observation_seconds": 5},
-        config=RadioConfig(dump1090_path=Path("/configured/dump1090")),
+        config=RadioConfig(
+            dump1090_path=Path("/configured/dump1090"),
+            allow_legacy_dump1090_all_interfaces=True,
+        ),
         client=RestoreFailClient(), fetcher=fetch,
         popen=lambda *args, **kwargs: Child(), sleeper=clock.sleep,
         monotonic=clock.monotonic,

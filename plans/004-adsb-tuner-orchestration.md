@@ -81,6 +81,14 @@ endpoint, map UI, readsb/tar1090, external enrichment or real network in tests.
 8. Replace only `adsb_snapshot`; parameters are `observation_seconds` 5–60
    default 20, `limit` 1–50 default 20, `restore_sdrpp=true`.
 
+Original Antirez dump1090 has no bind-address option: `--net` binds its HTTP,
+raw and SBS listeners to all interfaces. Managed launch therefore fails closed
+by default before touching SDR++. It requires the explicit boolean config opt-in
+`allow_legacy_dump1090_all_interfaces: true`, returns a stable security warning,
+and is appropriate only on a trusted, firewall-protected network. A user-owned
+HTTP service is queried but never stopped; its listener binding cannot be proven
+and is also reported as a warning.
+
 ## Test plan and verification
 
 Cover exact observed JSON, blank/missing/malformed fields, `(0,0)`, invalid

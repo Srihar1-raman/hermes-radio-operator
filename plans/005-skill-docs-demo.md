@@ -59,7 +59,11 @@ README may show explicit `skill_view('hermes-radio-operator:radio-operator')`.
 3. Prerequisites and standalone installation into `~/.hermes/plugins`.
 4. Enable/disable and gateway restart.
 5. Complete placeholder `config.yaml`; no real username/coordinates.
-6. SDR++ Rigctl/Recorder setup and dump1090 one-tuner behavior.
+6. SDR++ Rigctl/Recorder setup and dump1090 one-tuner behavior. Prominently
+   state that original Antirez dump1090 `--net` exposes HTTP/raw/SBS ports
+   8080/30001/30002/30003 on all interfaces, managed launch fails closed by
+   default, opt-in is only for a trusted firewall-protected network, and a
+   loopback-capable decoder is the recommended future replacement.
 7. Desktop and Telegram prompt examples.
 8. Troubleshooting matrix tied to stable error codes.
 9. Receive-only safety/privacy/legal disclaimer without legal advice.

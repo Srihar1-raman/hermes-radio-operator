@@ -7,6 +7,9 @@ plugins:
         rigctl_port: 4532
         dump1090_path: "/absolute/path/to/dump1090"
         dump1090_http_url: "http://127.0.0.1:8080/data.json"
+        # Original Antirez dump1090 --net binds ports on all interfaces.
+        # Keep false unless using a trusted, firewall-protected network.
+        allow_legacy_dump1090_all_interfaces: false
         recordings_dir: "/absolute/path/to/sdrpp/recordings"
         receiver:
           latitude: null

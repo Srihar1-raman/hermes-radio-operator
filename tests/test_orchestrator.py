@@ -81,6 +81,7 @@ def kwargs(clock, client=None):
         http_url="http://127.0.0.1:8080/data.json", receiver_latitude=None,
         receiver_longitude=None, observation_seconds=5, limit=20,
         restore_sdrpp=True, sleeper=clock.sleep, monotonic=clock.monotonic,
+        allow_legacy_dump1090_all_interfaces=True,
         clock=lambda: datetime(2026, 7, 12, tzinfo=timezone.utc),
         startup_timeout=1, poll_interval=.25, observation_interval=1,
     )
@@ -94,6 +95,20 @@ def test_user_owned_http_is_queried_but_never_disturbed():
     assert result.decoder_ownership == "user"
     assert len(result.aircraft) == 1
     assert called == [] and client.calls == []
+    assert "security.user_owned_decoder_binding_not_verified" in result.warnings
+
+
+def test_managed_launch_default_refuses_exposure_before_any_mutation_or_spawn():
+    clock, client, launched = Clock(), Client(), []
+    with pytest.raises(Exception) as caught:
+        take_adsb_snapshot(
+            **{**kwargs(clock, client), "allow_legacy_dump1090_all_interfaces": False},
+            fetcher=lambda: (_ for _ in ()).throw(AdsbUnavailable("offline")),
+            popen=lambda *args, **kw: launched.append((args, kw)),
+        )
+    assert getattr(caught.value, "code", None) == "legacy_dump1090_exposure_not_allowed"
+    assert client.calls == []
+    assert launched == []
 
 
 def test_managed_child_exact_argv_cleanup_and_restoration():
@@ -119,6 +134,7 @@ def test_managed_child_exact_argv_cleanup_and_restoration():
     assert child.terminated and not child.killed
     assert client.calls == ["get", "stop", ("tune", client.saved, False), "start"]
     assert result.decoder_ownership == "plugin" and result.restored_tuning == client.saved
+    assert "security.legacy_dump1090_binds_all_interfaces" in result.warnings
 
 
 def test_early_exit_and_readiness_timeout_cleanup_child_and_restore():
@@ -180,6 +196,7 @@ def test_partial_observation_cannot_hide_restore_failure():
                            popen=lambda *a, **k: Child())
     assert "cleanup.sdrpp_restore_failed" in caught.value.warnings
     assert "adsb.partial_aircraft_count=1" in caught.value.warnings
+    assert "security.legacy_dump1090_binds_all_interfaces" in caught.value.warnings
     assert caught.value.partial_data["aircraft_count"] == 1
     assert caught.value.partial_data["aircraft"][0]["icao"] == "abcdef"
 
@@ -198,6 +215,7 @@ def test_simultaneous_child_cleanup_and_restore_failures_are_aggregated_with_par
     assert "cleanup.dump1090_failed" in caught.value.warnings
     assert "cleanup.sdrpp_restore_failed" in caught.value.warnings
     assert "cleanup.dump1090_kill_failed" in caught.value.warnings
+    assert "security.legacy_dump1090_binds_all_interfaces" in caught.value.warnings
     assert caught.value.partial_data["aircraft_count"] == 1
     assert caught.value.partial_data["positioned_aircraft_count"] == 1
 
@@ -219,6 +237,21 @@ def test_observation_error_and_cancellation_always_cleanup_and_restore():
                                popen=lambda *a, **k: child)
         assert child.terminated
         assert client.calls[-2:] == [("tune", client.saved, False), "start"]
+
+
+def test_managed_security_warning_survives_post_readiness_adsb_error():
+    clock, client, child = Clock(), Client(), Child()
+    calls = 0
+    def fetch():
+        nonlocal calls
+        calls += 1
+        if calls == 1: raise AdsbUnavailable("not started")
+        if calls == 2: return [Aircraft("abcdef")]
+        raise AdsbUnavailable("dropped")
+    with pytest.raises(AdsbUnavailable) as caught:
+        take_adsb_snapshot(**kwargs(clock, client), fetcher=fetch,
+                           popen=lambda *a, **k: child)
+    assert "security.legacy_dump1090_binds_all_interfaces" in caught.value.warnings
 
 
 def test_spawn_failure_restores_without_attempting_child_cleanup():

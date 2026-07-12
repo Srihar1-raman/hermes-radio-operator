@@ -11,8 +11,9 @@ from typing import Callable
 from urllib.parse import urlsplit
 
 from radio_operator.adsb import (
-    AdsbCleanupError, AdsbError, AdsbUnavailable, Aircraft, add_distances,
-    fetch_aircraft, merge_samples, utc_now,
+    AdsbCleanupError, AdsbError, AdsbUnavailable, Aircraft,
+    LegacyDump1090ExposureNotAllowed, add_distances, fetch_aircraft,
+    merge_samples, utc_now,
 )
 from radio_operator.rigctl import RigctlClient, Tuning
 from radio_operator.state import OperationCoordinator, operation_coordinator
@@ -110,6 +111,7 @@ def take_adsb_snapshot(
     *, client: RigctlClient, dump1090_path: Path | None, http_url: str,
     receiver_latitude: float | None, receiver_longitude: float | None,
     observation_seconds: int, limit: int, restore_sdrpp: bool,
+    allow_legacy_dump1090_all_interfaces: bool = False,
     coordinator: OperationCoordinator = operation_coordinator,
     fetcher: Callable[[], list[Aircraft]] | None = None,
     popen: Callable[..., subprocess.Popen[bytes]] = subprocess.Popen,
@@ -125,6 +127,8 @@ def take_adsb_snapshot(
         raise ValueError("limit must be an integer between 1 and 50")
     if not isinstance(restore_sdrpp, bool):
         raise ValueError("restore_sdrpp must be a boolean")
+    if not isinstance(allow_legacy_dump1090_all_interfaces, bool):
+        raise ValueError("allow_legacy_dump1090_all_interfaces must be a boolean")
     fetch = fetcher or (lambda: fetch_aircraft(http_url))
 
     with coordinator.acquire("adsb"):
@@ -136,17 +140,27 @@ def take_adsb_snapshot(
         cleanup_error: BaseException | None = None
         restore_error: BaseException | None = None
         cleanup_warnings: list[str] = []
+        security_warnings: list[str] = []
         result: AdsbSnapshot | None = None
         try:
             try:
                 first_sample = fetch()
                 ownership = "user"
+                security_warnings = ["security.user_owned_decoder_binding_not_verified"]
             except AdsbUnavailable:
                 if dump1090_path is None:
                     raise AdsbUnavailable(
                         "dump1090 is unavailable and dump1090_path is not configured."
                     )
+                if not allow_legacy_dump1090_all_interfaces:
+                    raise LegacyDump1090ExposureNotAllowed(
+                        "Managed launch is disabled because original Antirez dump1090 --net "
+                        "binds HTTP/raw/SBS listeners to all interfaces. Set "
+                        "allow_legacy_dump1090_all_interfaces=true only on a trusted, "
+                        "firewall-protected network to opt in."
+                    )
                 ownership = "plugin"
+                security_warnings = ["security.legacy_dump1090_binds_all_interfaces"]
                 http_port = _managed_http_port(http_url)
                 saved = client.get_tuning()
                 client.stop_reception()
@@ -177,7 +191,7 @@ def take_adsb_snapshot(
             normalized = add_distances(
                 merge_samples(samples), receiver_latitude, receiver_longitude
             )[:limit]
-            warnings: list[str] = []
+            warnings: list[str] = security_warnings
             positioned = [item for item in normalized if item.latitude is not None and item.longitude is not None]
             if receiver_latitude is None or receiver_longitude is None:
                 warnings.append(
@@ -231,6 +245,10 @@ def take_adsb_snapshot(
                 partial_data=None if result is None else snapshot_data(result),
             ) from cause
         if primary_error is not None:
+            if isinstance(primary_error, AdsbError) and security_warnings:
+                primary_error.warnings = tuple(
+                    dict.fromkeys((*primary_error.warnings, *security_warnings))
+                )
             raise primary_error
         assert result is not None
         if cleanup_warnings:

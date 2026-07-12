@@ -184,6 +184,9 @@ def adsb_snapshot(args: dict, **kwargs) -> str:
             observation_seconds=args.get("observation_seconds", 20),
             limit=args.get("limit", 20),
             restore_sdrpp=args.get("restore_sdrpp", True),
+            allow_legacy_dump1090_all_interfaces=(
+                config.allow_legacy_dump1090_all_interfaces
+            ),
             coordinator=kwargs.get("coordinator") or operation_coordinator,
             fetcher=kwargs.get("fetcher"),
             popen=kwargs.get("popen") or subprocess.Popen,

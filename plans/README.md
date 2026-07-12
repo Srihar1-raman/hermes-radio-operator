@@ -52,7 +52,9 @@ Status values: `TODO`, `IN PROGRESS`, `DONE`, `BLOCKED (reason)`, or
 - Standalone plugin only; never modify `/Users/s/.hermes/hermes-agent`.
 - Receive-only. No transmit, jamming, spoofing, decryption or interception
   features.
-- Rigctl and dump1090 HTTP are loopback-only.
+- Rigctl and plugin client endpoints remain loopback-only. Original Antirez
+  dump1090 cannot bind its server to loopback; managed launch is a documented,
+  default-off explicit legacy exception with a security warning.
 - One RTL-SDR has one active consumer; hardware mutations are serialized.
 - A requested action is not a success until observed state or a created file
   verifies it.
@@ -68,6 +70,8 @@ Status values: `TODO`, `IN PROGRESS`, `DONE`, `BLOCKED (reason)`, or
   audio transcription, maps/dashboard, regional frequency database, Gqrx,
   readsb, rtl_433, rtl_power and rtl_fm: not required for V1 and unsupported by
   current evidence. Revisit only after V1 acceptance.
+- A loopback-capable modern ADS-B decoder is preferred later; V1 retains the
+  proven Antirez backend only through an explicit all-interface exposure opt-in.
 
 ## Review record
 

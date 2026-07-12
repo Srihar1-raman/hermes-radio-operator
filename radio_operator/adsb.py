@@ -29,6 +29,10 @@ class AdsbInvalidResponse(AdsbError):
     code = "adsb_invalid_response"
 
 
+class LegacyDump1090ExposureNotAllowed(AdsbError):
+    code = "legacy_dump1090_exposure_not_allowed"
+
+
 class AdsbCleanupError(AdsbError):
     code = "adsb_cleanup_failed"
 

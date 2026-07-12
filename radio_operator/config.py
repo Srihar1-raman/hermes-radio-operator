@@ -16,6 +16,7 @@ ALLOWED_KEYS = {
     "rigctl_port",
     "dump1090_path",
     "dump1090_http_url",
+    "allow_legacy_dump1090_all_interfaces",
     "recordings_dir",
     "receiver",
     "presets",
@@ -51,6 +52,7 @@ class RadioConfig:
     rigctl_port: int = 4532
     dump1090_path: Path | None = None
     dump1090_http_url: str = "http://127.0.0.1:8080/data.json"
+    allow_legacy_dump1090_all_interfaces: bool = False
     recordings_dir: Path | None = None
     receiver: ReceiverLocation = field(default_factory=ReceiverLocation)
     presets: Mapping[str, Preset] = field(default_factory=dict)
@@ -208,6 +210,9 @@ def load_config(root: Mapping[str, Any] | None = None) -> RadioConfig:
     if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
         raise ConfigError("rigctl_port must be an integer between 1 and 65535.")
     dump_path = _absolute_path(section.get("dump1090_path"), "dump1090_path", executable=True)
+    allow_legacy = section.get("allow_legacy_dump1090_all_interfaces", False)
+    if not isinstance(allow_legacy, bool):
+        raise ConfigError("allow_legacy_dump1090_all_interfaces must be a boolean.")
     recordings = _absolute_path(section.get("recordings_dir"), "recordings_dir")
     warnings: list[str] = []
     if dump_path is None:
@@ -222,6 +227,7 @@ def load_config(root: Mapping[str, Any] | None = None) -> RadioConfig:
         dump1090_http_url=_http_url(
             section.get("dump1090_http_url", "http://127.0.0.1:8080/data.json")
         ),
+        allow_legacy_dump1090_all_interfaces=allow_legacy,
         recordings_dir=recordings,
         receiver=_receiver(section.get("receiver")),
         presets=_presets(section.get("presets", {})),
