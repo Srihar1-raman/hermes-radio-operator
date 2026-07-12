@@ -169,6 +169,10 @@ def take_adsb_snapshot(
                 http_port = _managed_http_port(http_url)
                 saved = client.get_tuning()
                 client.stop_reception()
+                # SDR++ acknowledges stop before macOS always releases the USB
+                # interface. Give the RTL-SDR driver a brief handoff window so
+                # dump1090 does not intermittently exit with a busy device.
+                sleeper(1.0)
                 child = popen(
                     [str(dump1090_path), "--interactive", "--net", "--net-http-port", str(http_port)],
                     shell=False,
