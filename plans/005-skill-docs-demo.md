@@ -14,6 +14,7 @@
 - **Depends on**: Plans 003 and 004
 - **Category**: docs / product / safety
 - **Planned at**: Plan 004 metadata `c855419`, 2026-07-12
+- **Status**: DONE (`150f170`)
 
 ## Why this matters
 
@@ -97,12 +98,12 @@ shows honest boundary/recovery coverage.
 
 ## Done criteria
 
-- [ ] A new user can install/configure without this conversation.
-- [ ] Hermes can choose tools from schemas even if the skill is not preloaded.
-- [ ] Demo steps map one-to-one to tested behavior.
-- [ ] Unsupported capabilities and single-tuner limitation are prominent.
-- [ ] No local identity, aircraft sample, receiver coordinate or recording is included.
-- [ ] Future ideas do not expand V1 acceptance.
+- [x] A new user can install/configure without this conversation.
+- [x] Hermes can choose tools from schemas even if the skill is not preloaded.
+- [x] Demo steps map one-to-one to tested behavior.
+- [x] Unsupported capabilities and single-tuner limitation are prominent.
+- [x] No local identity, aircraft sample, receiver coordinate or recording is included.
+- [x] Future ideas do not expand V1 acceptance.
 
 ## STOP conditions
 

@@ -16,7 +16,7 @@ creates the baseline commit.
 | [002](002-sdrpp-rigctl-control.md) | Tested SDR++ status, tuning and presets | P1 | M | 001 | DONE (`7a29aa5`, review fix `c2a9cd3`) |
 | [003](003-verified-audio-recording.md) | Bounded recording with filesystem proof and restoration | P1 | M | 002 | DONE (`33dc8fd`) |
 | [004](004-adsb-tuner-orchestration.md) | Live dump1090 snapshots with safe single-tuner handoff | P1 | L | 003 | DONE (`30086a8`, review fixes `cfd528a`, `a0ec416`, `0b1a335`) |
-| [005](005-skill-docs-demo.md) | Operating skill, setup guide and honest demo documentation | P1 | M | 003, 004 | TODO |
+| [005](005-skill-docs-demo.md) | Operating skill, setup guide and honest demo documentation | P1 | M | 003, 004 | DONE (`150f170`) |
 | [006](006-local-install-live-acceptance.md) | Existing Hermes/Telegram installation and end-to-end acceptance | P1 | M | 005 | TODO |
 
 Status values: `TODO`, `IN PROGRESS`, `DONE`, `BLOCKED (reason)`, or
