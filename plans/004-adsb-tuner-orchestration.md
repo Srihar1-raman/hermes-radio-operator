@@ -96,13 +96,13 @@ Expected: all pass without sleep, hardware, dump1090 or network.
 
 ## Done criteria
 
-- [ ] Normalization preserves unknowns and never fabricates unsupported fields.
-- [ ] Existing HTTP service is never terminated.
-- [ ] Only the retained plugin-owned child may be terminated/killed.
-- [ ] Cleanup and requested SDR++ restoration run in `finally`.
-- [ ] Hardware operations reject concurrency deterministically.
-- [ ] Partial observation success cannot hide cleanup/restoration failure.
-- [ ] Tests cover every lifecycle branch.
+- [x] Normalization preserves unknowns and never fabricates unsupported fields.
+- [x] Existing HTTP service is never terminated.
+- [x] Only the retained plugin-owned child may be terminated/killed.
+- [x] Cleanup and requested SDR++ restoration run in `finally`.
+- [x] Hardware operations reject concurrency deterministically.
+- [x] Partial observation success cannot hide cleanup/restoration failure.
+- [x] Tests cover every lifecycle branch.
 
 ## STOP conditions
 
