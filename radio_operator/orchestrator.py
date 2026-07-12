@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
+from urllib.parse import urlsplit
 
 from radio_operator.adsb import (
     AdsbCleanupError, AdsbError, AdsbUnavailable, Aircraft, add_distances,
@@ -26,6 +27,45 @@ class AdsbSnapshot:
     decoder_ownership: str
     restored_tuning: Tuning | None
     warnings: tuple[str, ...] = ()
+
+
+def snapshot_data(snapshot: AdsbSnapshot) -> dict[str, object]:
+    """Return the sanitized public observation facts, including returned-set metrics."""
+    aircraft = [item.to_dict() for item in snapshot.aircraft]
+    positioned = [item for item in snapshot.aircraft if item.latitude is not None and item.longitude is not None]
+    with_distance = [item for item in positioned if item.distance_km is not None]
+    closest = min(with_distance, key=lambda item: (item.distance_km, item.icao)) if with_distance else None
+    return {
+        "aircraft": aircraft,
+        "aircraft_count": len(aircraft),
+        "positioned_aircraft_count": len(positioned),
+        "closest_aircraft": None if closest is None else closest.to_dict(),
+        "source": snapshot.source,
+        "started_at": snapshot.started_at.isoformat(),
+        "ended_at": snapshot.ended_at.isoformat(),
+        "decoder_ownership": snapshot.decoder_ownership,
+        "restored_tuning": None if snapshot.restored_tuning is None else {
+            "frequency_hz": snapshot.restored_tuning.frequency_hz,
+            "mode": snapshot.restored_tuning.mode,
+            "bandwidth_hz": snapshot.restored_tuning.bandwidth_hz,
+        },
+    }
+
+
+def _managed_http_port(http_url: str) -> int:
+    parsed = urlsplit(http_url)
+    # RadioConfig already rejects non-loopback URLs. Antirez dump1090 exposes
+    # an IPv4 HTTP listener, so an IPv6-only loopback endpoint cannot become
+    # ready and must fail closed rather than silently changing the host.
+    if parsed.hostname != "127.0.0.1":
+        raise AdsbUnavailable(
+            "Managed Antirez dump1090 requires an IPv4 127.0.0.1 HTTP endpoint."
+        )
+    if parsed.path != "/data.json":
+        raise AdsbUnavailable(
+            "Managed Antirez dump1090 requires dump1090_http_url path /data.json."
+        )
+    return parsed.port or 80
 
 
 def _stop_child(child: subprocess.Popen[bytes], *, wait_timeout: float) -> tuple[str, ...]:
@@ -107,10 +147,11 @@ def take_adsb_snapshot(
                         "dump1090 is unavailable and dump1090_path is not configured."
                     )
                 ownership = "plugin"
+                http_port = _managed_http_port(http_url)
                 saved = client.get_tuning()
                 client.stop_reception()
                 child = popen(
-                    [str(dump1090_path), "--interactive", "--net"],
+                    [str(dump1090_path), "--interactive", "--net", "--net-http-port", str(http_port)],
                     shell=False,
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
@@ -136,8 +177,18 @@ def take_adsb_snapshot(
             normalized = add_distances(
                 merge_samples(samples), receiver_latitude, receiver_longitude
             )[:limit]
+            warnings: list[str] = []
+            positioned = [item for item in normalized if item.latitude is not None and item.longitude is not None]
+            if receiver_latitude is None or receiver_longitude is None:
+                warnings.append(
+                    "closest_aircraft is unavailable; configure receiver latitude and longitude."
+                )
+            elif not positioned:
+                warnings.append(
+                    "closest_aircraft is unavailable; returned aircraft have no decoded positions."
+                )
             result = AdsbSnapshot(
-                tuple(normalized), http_url, started, clock(), ownership, None
+                tuple(normalized), http_url, started, clock(), ownership, None, tuple(warnings)
             )
         except BaseException as exc:
             primary_error = exc
@@ -161,6 +212,8 @@ def take_adsb_snapshot(
 
         if cleanup_error is not None or restore_error is not None:
             warnings = cleanup_warnings.copy()
+            if result is not None:
+                warnings.extend(result.warnings)
             if cleanup_error is not None:
                 if isinstance(cleanup_error, AdsbError):
                     warnings.extend(cleanup_error.warnings)
@@ -172,7 +225,11 @@ def take_adsb_snapshot(
             if result is not None:
                 warnings.append(f"adsb.partial_aircraft_count={len(result.aircraft)}")
             cause = cleanup_error if cleanup_error is not None else restore_error
-            raise AdsbCleanupError("ADS-B cleanup or SDR++ restoration was incomplete.", warnings=tuple(warnings)) from cause
+            raise AdsbCleanupError(
+                "ADS-B cleanup or SDR++ restoration was incomplete.",
+                warnings=tuple(warnings),
+                partial_data=None if result is None else snapshot_data(result),
+            ) from cause
         if primary_error is not None:
             raise primary_error
         assert result is not None

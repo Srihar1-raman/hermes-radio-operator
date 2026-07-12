@@ -44,6 +44,11 @@ Only calculate great-circle distance/closest aircraft when receiver coordinates
 are configured. Never infer route, type, airline identity, freshness or message
 count from absent data.
 
+The public snapshot counts describe the returned, post-limit aircraft list.
+`positioned_aircraft_count` counts returned aircraft with latitude and longitude;
+`closest_aircraft` is the complete normalized dictionary for the closest returned
+aircraft (including `distance_km`) or null with an actionable warning.
+
 ## Scope
 
 Create/modify only:

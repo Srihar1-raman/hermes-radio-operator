@@ -32,6 +32,11 @@ class AdsbInvalidResponse(AdsbError):
 class AdsbCleanupError(AdsbError):
     code = "adsb_cleanup_failed"
 
+    def __init__(self, message: str, *, warnings: tuple[str, ...] = (),
+                 partial_data: dict[str, object] | None = None):
+        self.partial_data = partial_data
+        super().__init__(message, warnings=warnings)
+
 
 @dataclass(frozen=True)
 class Aircraft:

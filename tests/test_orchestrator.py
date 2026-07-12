@@ -111,7 +111,10 @@ def test_managed_child_exact_argv_cleanup_and_restoration():
         return child
 
     result = take_adsb_snapshot(**kwargs(clock, client), fetcher=fetch, popen=popen)
-    assert launch[0][0][0] == ["/configured/dump1090", "--interactive", "--net"]
+    assert launch[0][0][0] == [
+        "/configured/dump1090", "--interactive", "--net",
+        "--net-http-port", "8080",
+    ]
     assert launch[0][1]["shell"] is False
     assert child.terminated and not child.killed
     assert client.calls == ["get", "stop", ("tune", client.saved, False), "start"]
@@ -177,6 +180,26 @@ def test_partial_observation_cannot_hide_restore_failure():
                            popen=lambda *a, **k: Child())
     assert "cleanup.sdrpp_restore_failed" in caught.value.warnings
     assert "adsb.partial_aircraft_count=1" in caught.value.warnings
+    assert caught.value.partial_data["aircraft_count"] == 1
+    assert caught.value.partial_data["aircraft"][0]["icao"] == "abcdef"
+
+
+def test_simultaneous_child_cleanup_and_restore_failures_are_aggregated_with_partial_data():
+    clock, client = Clock(), Client(fail_restore=True)
+    child = Child(terminate_error=True, kill_error=True)
+    values = iter([AdsbUnavailable("no"), [Aircraft("abcdef", latitude=1, longitude=2)]])
+    def fetch():
+        value = next(values, [Aircraft("abcdef", latitude=1, longitude=2)])
+        if isinstance(value, Exception): raise value
+        return value
+    with pytest.raises(AdsbCleanupError) as caught:
+        take_adsb_snapshot(**kwargs(clock, client), fetcher=fetch,
+                           popen=lambda *a, **k: child)
+    assert "cleanup.dump1090_failed" in caught.value.warnings
+    assert "cleanup.sdrpp_restore_failed" in caught.value.warnings
+    assert "cleanup.dump1090_kill_failed" in caught.value.warnings
+    assert caught.value.partial_data["aircraft_count"] == 1
+    assert caught.value.partial_data["positioned_aircraft_count"] == 1
 
 
 def test_observation_error_and_cancellation_always_cleanup_and_restore():
@@ -224,3 +247,30 @@ def test_limit_applies_after_merge():
     result = take_adsb_snapshot(**{**kwargs(clock), "limit": 1},
         fetcher=lambda: [Aircraft("abcdef"), Aircraft("123456")])
     assert len(result.aircraft) == 1
+
+
+def test_custom_http_port_is_passed_exactly_and_ipv6_managed_launch_fails_closed():
+    clock, client, launch = Clock(), Client(), []
+    values = iter([AdsbUnavailable("no"), [Aircraft("abcdef")]])
+    def fetch():
+        value = next(values, [Aircraft("abcdef")])
+        if isinstance(value, Exception): raise value
+        return value
+    take_adsb_snapshot(**{**kwargs(clock, client),
+        "http_url": "http://127.0.0.1:18080/data.json"}, fetcher=fetch,
+        popen=lambda *args, **kw: launch.append((args, kw)) or Child())
+    assert launch[0][0][0][-2:] == ["--net-http-port", "18080"]
+
+    clock, client = Clock(), Client()
+    with pytest.raises(AdsbUnavailable, match="IPv4"):
+        take_adsb_snapshot(**{**kwargs(clock, client),
+            "http_url": "http://[::1]:8080/data.json"},
+            fetcher=lambda: (_ for _ in ()).throw(AdsbUnavailable("no")))
+
+
+def test_managed_launch_requires_exact_data_json_path():
+    clock = Clock()
+    with pytest.raises(AdsbUnavailable, match="/data.json"):
+        take_adsb_snapshot(**{**kwargs(clock),
+            "http_url": "http://127.0.0.1:8080/aircraft.json"},
+            fetcher=lambda: (_ for _ in ()).throw(AdsbUnavailable("no")))

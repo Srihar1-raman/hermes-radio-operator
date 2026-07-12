@@ -13,7 +13,7 @@ from radio_operator.config import (
     load_config,
 )
 from radio_operator.adsb import AdsbError, utc_now
-from radio_operator.orchestrator import take_adsb_snapshot
+from radio_operator.orchestrator import snapshot_data, take_adsb_snapshot
 from radio_operator.results import error_result, success_result
 from radio_operator.recording import RecordingError, record_audio
 from radio_operator.rigctl import RigctlClient, RigctlError, Tuning
@@ -195,25 +195,18 @@ def adsb_snapshot(args: dict, **kwargs) -> str:
             observation_interval=kwargs.get("observation_interval", 1.0),
             child_wait_timeout=kwargs.get("child_wait_timeout", 2.0),
         )
-        return success_result({
-            "aircraft": [aircraft.to_dict() for aircraft in result.aircraft],
-            "aircraft_count": len(result.aircraft),
-            "source": result.source,
-            "started_at": result.started_at.isoformat(),
-            "ended_at": result.ended_at.isoformat(),
-            "decoder_ownership": result.decoder_ownership,
-            "restored_tuning": None if result.restored_tuning is None else {
-                "frequency_hz": result.restored_tuning.frequency_hz,
-                "mode": result.restored_tuning.mode,
-                "bandwidth_hz": result.restored_tuning.bandwidth_hz,
-            },
-        }, list(result.warnings))
+        return success_result(snapshot_data(result), list(result.warnings))
     except ConfigError as exc:
         return error_result("invalid_config", str(exc))
     except OperationBusyError as exc:
         return error_result(exc.code, str(exc))
     except AdsbError as exc:
-        return error_result(exc.code, str(exc), list(exc.warnings))
+        return error_result(
+            exc.code,
+            str(exc),
+            list(exc.warnings),
+            getattr(exc, "partial_data", None),
+        )
     except RigctlError as exc:
         return error_result(exc.code, str(exc))
     except (TypeError, ValueError) as exc:

@@ -14,13 +14,19 @@ def success_result(data: dict[str, Any], warnings: list[str] | None = None) -> s
     )
 
 
-def error_result(code: str, message: str, warnings: list[str] | None = None) -> str:
-    return json.dumps(
-        {
+def error_result(
+    code: str,
+    message: str,
+    warnings: list[str] | None = None,
+    data: dict[str, Any] | None = None,
+) -> str:
+    envelope: dict[str, Any] = {
             "ok": False,
             "error": {"code": code, "message": message},
             "warnings": list(warnings or []),
-        },
-        separators=(",", ":"),
-        sort_keys=True,
-    )
+    }
+    # Preserve the frozen error-envelope shape unless a caller has verified
+    # structured partial results worth returning alongside a cleanup failure.
+    if data is not None:
+        envelope["data"] = data
+    return json.dumps(envelope, separators=(",", ":"), sort_keys=True)
