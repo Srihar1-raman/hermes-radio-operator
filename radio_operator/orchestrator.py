@@ -30,6 +30,11 @@ class AdsbSnapshot:
     warnings: tuple[str, ...] = ()
 
 
+def _merge_warnings(*groups: tuple[str, ...] | list[str]) -> tuple[str, ...]:
+    """Merge warning groups in precedence order without duplicates."""
+    return tuple(dict.fromkeys(item for group in groups for item in group))
+
+
 def snapshot_data(snapshot: AdsbSnapshot) -> dict[str, object]:
     """Return the sanitized public observation facts, including returned-set metrics."""
     aircraft = [item.to_dict() for item in snapshot.aircraft]
@@ -225,9 +230,8 @@ def take_adsb_snapshot(
                     restore_error = exc
 
         if cleanup_error is not None or restore_error is not None:
-            warnings = cleanup_warnings.copy()
-            if result is not None:
-                warnings.extend(result.warnings)
+            warnings: list[str] = list(result.warnings if result is not None else security_warnings)
+            warnings.extend(cleanup_warnings)
             if cleanup_error is not None:
                 if isinstance(cleanup_error, AdsbError):
                     warnings.extend(cleanup_error.warnings)
@@ -241,7 +245,7 @@ def take_adsb_snapshot(
             cause = cleanup_error if cleanup_error is not None else restore_error
             raise AdsbCleanupError(
                 "ADS-B cleanup or SDR++ restoration was incomplete.",
-                warnings=tuple(warnings),
+                warnings=_merge_warnings(warnings),
                 partial_data=None if result is None else snapshot_data(result),
             ) from cause
         if primary_error is not None:
@@ -254,6 +258,7 @@ def take_adsb_snapshot(
         if cleanup_warnings:
             result = AdsbSnapshot(
                 result.aircraft, result.source, result.started_at, result.ended_at,
-                result.decoder_ownership, result.restored_tuning, tuple(cleanup_warnings),
+                result.decoder_ownership, result.restored_tuning,
+                _merge_warnings(result.warnings, cleanup_warnings),
             )
         return result

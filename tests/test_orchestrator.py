@@ -5,7 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from radio_operator.adsb import AdsbCleanupError, AdsbUnavailable, Aircraft
+from radio_operator.adsb import (
+    AdsbCleanupError, AdsbUnavailable, Aircraft,
+    LegacyDump1090ExposureNotAllowed,
+)
 from radio_operator.orchestrator import take_adsb_snapshot
 from radio_operator.rigctl import Tuning
 from radio_operator.state import OperationBusyError, OperationCoordinator
@@ -96,11 +99,12 @@ def test_user_owned_http_is_queried_but_never_disturbed():
     assert len(result.aircraft) == 1
     assert called == [] and client.calls == []
     assert "security.user_owned_decoder_binding_not_verified" in result.warnings
+    assert any("configure receiver" in warning for warning in result.warnings)
 
 
 def test_managed_launch_default_refuses_exposure_before_any_mutation_or_spawn():
     clock, client, launched = Clock(), Client(), []
-    with pytest.raises(Exception) as caught:
+    with pytest.raises(LegacyDump1090ExposureNotAllowed) as caught:
         take_adsb_snapshot(
             **{**kwargs(clock, client), "allow_legacy_dump1090_all_interfaces": False},
             fetcher=lambda: (_ for _ in ()).throw(AdsbUnavailable("offline")),
@@ -160,6 +164,8 @@ def test_terminate_timeout_uses_kill_and_reports_warning():
                                 popen=lambda *a, **k: child)
     assert child.terminated and child.killed
     assert "cleanup.dump1090_terminate_timed_out" in result.warnings
+    assert "security.legacy_dump1090_binds_all_interfaces" in result.warnings
+    assert any("configure receiver" in warning for warning in result.warnings)
 
 
 def test_terminate_error_uses_exact_child_kill_and_kill_error_is_cleanup_failure():
@@ -181,6 +187,8 @@ def test_terminate_error_uses_exact_child_kill_and_kill_error_is_cleanup_failure
             result = take_adsb_snapshot(**kwargs(clock), fetcher=fetch,
                                         popen=lambda *a, **k: child)
             assert "cleanup.dump1090_terminate_failed" in result.warnings
+            assert "security.legacy_dump1090_binds_all_interfaces" in result.warnings
+            assert any("configure receiver" in warning for warning in result.warnings)
         assert child.terminated and child.killed
 
 
@@ -218,6 +226,43 @@ def test_simultaneous_child_cleanup_and_restore_failures_are_aggregated_with_par
     assert "security.legacy_dump1090_binds_all_interfaces" in caught.value.warnings
     assert caught.value.partial_data["aircraft_count"] == 1
     assert caught.value.partial_data["positioned_aircraft_count"] == 1
+    assert len(caught.value.warnings) == len(set(caught.value.warnings))
+
+
+def test_readiness_and_child_cleanup_failure_preserve_security_without_partial_data():
+    clock, client = Clock(), Client()
+    child = Child(terminate_error=True, kill_error=True)
+    with pytest.raises(AdsbCleanupError) as caught:
+        take_adsb_snapshot(
+            **kwargs(clock, client),
+            fetcher=lambda: (_ for _ in ()).throw(AdsbUnavailable("offline")),
+            popen=lambda *a, **k: child,
+        )
+    assert caught.value.partial_data is None
+    assert caught.value.warnings[0] == "security.legacy_dump1090_binds_all_interfaces"
+    assert "cleanup.dump1090_kill_failed" in caught.value.warnings
+    assert "cleanup.dump1090_failed" in caught.value.warnings
+    assert "adsb.primary_operation_failed" in caught.value.warnings
+
+
+def test_restore_failure_before_result_preserves_managed_security_warning():
+    class StopAndRestoreFailClient(Client):
+        def stop_reception(self):
+            self.calls.append("stop")
+            raise RuntimeError("stop failed")
+        def tune(self, tuning, start_reception=False):
+            self.calls.append(("tune", tuning, start_reception))
+            raise RuntimeError("restore failed")
+    clock, client = Clock(), StopAndRestoreFailClient()
+    with pytest.raises(AdsbCleanupError) as caught:
+        take_adsb_snapshot(
+            **kwargs(clock, client),
+            fetcher=lambda: (_ for _ in ()).throw(AdsbUnavailable("offline")),
+        )
+    assert caught.value.partial_data is None
+    assert caught.value.warnings[0] == "security.legacy_dump1090_binds_all_interfaces"
+    assert "cleanup.sdrpp_restore_failed" in caught.value.warnings
+    assert "adsb.primary_operation_failed" in caught.value.warnings
 
 
 def test_observation_error_and_cancellation_always_cleanup_and_restore():
